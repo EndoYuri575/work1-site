@@ -48,6 +48,12 @@
     box-shadow: 0 18px 46px var(--shadow);
     overflow: hidden;
   }
+  .scene {
+    position: absolute;
+    inset: 0;
+    transform: translateY(0);
+    transition: transform 0.1s ease-out;
+  }
   .pancake {
     position: absolute;
     height: 40px;
@@ -120,7 +126,9 @@
     <h1>パンケーキタワー</h1>
     <p class="lead">横に動くパンケーキをタイミングよく落として、ずれないように積み上げよう。<strong>スペースキー</strong> または「積む」ボタンで操作します。</p>
 
-    <div class="game-board" id="game" aria-label="パンケーキタワーゲーム"></div>
+    <div class="game-board" id="game" aria-label="パンケーキタワーゲーム">
+      <div id="scene"></div>
+    </div>
 
     <div class="controls">
       <button type="button" id="drop">積む</button>
@@ -131,7 +139,8 @@
   </div>
 
   <script>
-    const game = document.getElementById('game');
+    const gameBoard = document.getElementById('game');
+    const scene = document.getElementById('scene');
     const dropButton = document.getElementById('drop');
     const resetButton = document.getElementById('reset');
     const scoreLabel = document.getElementById('score');
@@ -142,6 +151,7 @@
     const floor = 26;
     const minWidth = 80;
     const speedBase = 2.8;
+    const viewMargin = 30;
 
     let stack = [];
     let current = null;
@@ -163,10 +173,20 @@
       return el;
     }
 
+    function updateView() {
+      const topStack = Math.max(...stack.map(item => item.bottom + 40));
+      const currentTop = current ? current.bottom + 40 : 0;
+      const highest = Math.max(topStack, currentTop);
+      const visibleTop = height - viewMargin;
+      const offset = highest > visibleTop ? visibleTop - highest : 0;
+      scene.style.transform = `translateY(${offset}px)`;
+    }
+
     function render() {
-      game.innerHTML = '';
-      stack.forEach(item => game.appendChild(item.el));
-      if (current) game.appendChild(current.el);
+      scene.innerHTML = '';
+      stack.forEach(item => scene.appendChild(item.el));
+      if (current) scene.appendChild(current.el);
+      updateView();
     }
 
     function spawn() {
