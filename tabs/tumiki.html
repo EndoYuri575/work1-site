@@ -50,9 +50,8 @@
   }
   .scene {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
+    height: 100%;
     transform: translateY(0);
     transition: transform 0.1s ease-out;
   }
@@ -148,12 +147,15 @@
     const scoreLabel = document.getElementById('score');
     const message = document.getElementById('message');
 
-    const width = 340;
     const height = 420;
     const floor = 26;
     const minWidth = 80;
     const speedBase = 2.8;
     const viewMargin = 30;
+
+    function getBoardWidth() {
+      return gameBoard.clientWidth;
+    }
 
     let stack = [];
     let current = null;
@@ -223,8 +225,9 @@
       message.textContent = '「積む」でゲームを開始してください。';
       playing = false;
       dropButton.disabled = false;
+      const boardWidth = getBoardWidth();
       const baseWidth = 260;
-      const baseLeft = (width - baseWidth) / 2;
+      const baseLeft = (boardWidth - baseWidth) / 2;
       const baseBottom = floor;
       const base = {
         width: baseWidth,
@@ -240,11 +243,12 @@
     function animate() {
       if (!playing || !current) return;
       current.left += speedBase * (1 + score * 0.03) * direction;
+      const boardWidth = getBoardWidth();
       if (current.left <= 0) {
         current.left = 0;
         direction = 1;
-      } else if (current.left + current.width >= width) {
-        current.left = width - current.width;
+      } else if (current.left + current.width >= boardWidth) {
+        current.left = boardWidth - current.width;
         direction = -1;
       }
       current.el.style.left = `${current.left}px`;
