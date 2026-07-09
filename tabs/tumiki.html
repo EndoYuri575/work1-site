@@ -50,7 +50,9 @@
   }
   .scene {
     position: absolute;
-    inset: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     transform: translateY(0);
     transition: transform 0.1s ease-out;
   }
@@ -177,8 +179,8 @@
       const topStack = Math.max(...stack.map(item => item.bottom + 40));
       const currentTop = current ? current.bottom + 40 : 0;
       const highest = Math.max(topStack, currentTop);
-      const visibleTop = height - viewMargin;
-      const offset = highest > visibleTop ? visibleTop - highest : 0;
+      const visibleBottom = height - viewMargin;
+      const offset = Math.min(0, visibleBottom - highest);
       scene.style.transform = `translateY(${offset}px)`;
     }
 
